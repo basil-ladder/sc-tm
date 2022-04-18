@@ -1,10 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Debug|Win32">
-      <Configuration>Debug</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|Win32">
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
@@ -17,11 +13,6 @@
     <ProjectName>BWAPILIB_412</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
-    <ConfigurationType>StaticLibrary</ConfigurationType>
-    <CharacterSet>Unicode</CharacterSet>
-    <PlatformToolset>v143</PlatformToolset>
-  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <WholeProgramOptimization>false</WholeProgramOptimization>
@@ -29,9 +20,6 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
-  </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
@@ -77,67 +65,6 @@
       </Message>
       <Command>
       </Command>
-    </PostBuildEvent>
-  </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <PreBuildEvent />
-    <ClCompile>
-      <Optimization>Disabled</Optimization>
-      <IntrinsicFunctions>false</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>../include;../Util/Source;../BWAPI/Source;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
-      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
-      <FunctionLevelLinking>true</FunctionLevelLinking>
-      <RuntimeTypeInfo>false</RuntimeTypeInfo>
-      <WarningLevel>Level4</WarningLevel>
-      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <PreprocessorDefinitions>NOMINMAX;WIN32;_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <DisableSpecificWarnings>4480</DisableSpecificWarnings>
-      <DisableLanguageExtensions>true</DisableLanguageExtensions>
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <ProgramDataBaseFileName>$(OutDir)BWAPILibd.pdb</ProgramDataBaseFileName>
-    </ClCompile>
-    <PreLinkEvent>
-      <Message>Copying include files, BWAPILIB project, and example projects to final release</Message>
-      <Command>XCOPY "$(SolutionDir)include\*.h" "$(SolutionDir)..\Release_Binary\include" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIModule\*.vcxproj" "$(SolutionDir)..\Release_Binary\ExampleAIModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIModule\*.vcxproj.filters" "$(SolutionDir)..\Release_Binary\ExampleAIModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIModule\*.h" "$(SolutionDir)..\Release_Binary\ExampleAIModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIModule\*.cpp" "$(SolutionDir)..\Release_Binary\ExampleAIModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIClient\*.vcxproj" "$(SolutionDir)..\Release_Binary\ExampleAIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIClient\*.vcxproj.filters" "$(SolutionDir)..\Release_Binary\ExampleAIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIClient\*.cpp" "$(SolutionDir)..\Release_Binary\ExampleAIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleAIClient\*.h" "$(SolutionDir)..\Release_Binary\ExampleAIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleTournamentModule\*.vcxproj" "$(SolutionDir)..\Release_Binary\ExampleTournamentModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleTournamentModule\*.vcxproj.filters" "$(SolutionDir)..\Release_Binary\ExampleTournamentModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleTournamentModule\*.cpp" "$(SolutionDir)..\Release_Binary\ExampleTournamentModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)ExampleTournamentModule\*.h" "$(SolutionDir)..\Release_Binary\ExampleTournamentModule" /S /C /I /R /Y
-XCOPY "$(SolutionDir)AIModuleLoader\*.vcxproj" "$(SolutionDir)..\Release_Binary\AIModuleLoader" /S /C /I /R /Y
-XCOPY "$(SolutionDir)AIModuleLoader\*.vcxproj.filters" "$(SolutionDir)..\Release_Binary\AIModuleLoader" /S /C /I /R /Y
-XCOPY "$(SolutionDir)AIModuleLoader\*.cpp" "$(SolutionDir)..\Release_Binary\AIModuleLoader" /S /C /I /R /Y
-XCOPY "$(SolutionDir)AIModuleLoader\*.h" "$(SolutionDir)..\Release_Binary\AIModuleLoader" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPILIB\*.vcxproj" "$(SolutionDir)..\Release_Binary\BWAPILIB" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPILIB\*.vcxproj.filters" "$(SolutionDir)..\Release_Binary\BWAPILIB" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPILIB\*.cpp" "$(SolutionDir)..\Release_Binary\BWAPILIB" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPILIB\*.h" "$(SolutionDir)..\Release_Binary\BWAPILIB" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPIClient\*.vcxproj" "$(SolutionDir)..\Release_Binary\BWAPIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPIClient\*.vcxproj.filters" "$(SolutionDir)..\Release_Binary\BWAPIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPIClient\*.cpp" "$(SolutionDir)..\Release_Binary\BWAPIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)BWAPIClient\*.h" "$(SolutionDir)..\Release_Binary\BWAPIClient" /S /C /I /R /Y
-XCOPY "$(SolutionDir)Shared\*.cpp" "$(SolutionDir)..\Release_Binary\Shared" /S /C /I /R /Y
-XCOPY "$(SolutionDir)Shared\*.h" "$(SolutionDir)..\Release_Binary\Shared" /S /C /I /R /Y
-</Command>
-    </PreLinkEvent>
-    <Lib>
-      <UseUnicodeResponseFiles>false</UseUnicodeResponseFiles>
-    </Lib>
-    <PostBuildEvent>
-      <Message>Copying BWAPI library to Developer folder</Message>
-      <Command>COPY /y "$(OutDir)$(TargetName)$(TargetExt)" "$(SolutionDir)..\Release_Binary\lib\BWAPId.lib"
-COPY /y "$(OutDir)$(TargetName)$(TargetExt)" "..\lib\BWAPId.lib"
-COPY /y "$(OutDir)BWAPILibd.pdb" "$(SolutionDir)..\Release_Binary\lib\BWAPILibd.pdb"
-COPY /y "$(OutDir)BWAPILibd.pdb" "..\lib\BWAPILibd.pdb"
-</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
