@@ -1,7 +1,6 @@
 *.user
 *.sdf
 *.opensdf
-*/svnrev.h
 *.suo
 *.log
 *.ncb
