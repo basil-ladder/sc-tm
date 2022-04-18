@@ -1,40 +1,27 @@
 #pragma once
+typedef struct IUnknown IUnknown; 
 
 #include "BWAPI.h"
 
-#ifdef BWAPI4
-#include <chrono>
-#elif BWAPI3
-#include <boost/chrono.hpp>
-#endif
 #include <fstream>
 
-#ifdef BWAPI4
 enum struct WinReason { Eliminated, Crash };
 enum struct Winner { Self, Enemy };
 #define WR WinReason::
 #define Wn Winner::
+#ifdef BWAPI4
 #if _MSC_VER >= 1910
 #define _NOEXCEPT noexcept
 #endif
-using SteadyClock = std::chrono::high_resolution_clock;
-using TimePoint = std::chrono::time_point<SteadyClock>;
-using Duration = std::chrono::duration<float, std::milli>;
 using BWAPIPlayer = BWAPI::Player;
 using TournamentAction = BWAPI::Tournament::ActionID;
 using UnitSet = BWAPI::Unitset;
 using Unit = BWAPI::Unit;
 
 #elif BWAPI3
-typedef enum { Eliminated, Crash } WinReason;
-typedef enum { Self, Enemy } Winner;
-typedef BWAPI::Unit *Unit;
-#define WR 
-#define Wn 
+typedef BWAPI::Unit* Unit;
 #define _NOEXCEPT
-typedef boost::chrono::steady_clock SteadyClock;
-typedef boost::chrono::time_point<SteadyClock> TimePoint;
-typedef boost::chrono::duration<float, boost::milli> Duration;
+
 typedef BWAPI::Player *BWAPIPlayer;
 typedef int TournamentAction;
 typedef std::set<BWAPI::Unit*> UnitSet;
@@ -53,7 +40,7 @@ extern TournamentModuleManager tm;
 // Assumes no unicode, ASCII only
 inline std::string Envvar(const char *var) {
   const unsigned long bufSize = (1 << 15) - 1;
-  char buf[bufSize];
+  char buf[bufSize] = { 0 };
   const unsigned ignore = GetEnvironmentVariableA(var, buf, bufSize);
   return std::string(buf);
 }
@@ -103,7 +90,6 @@ struct TournamentModuleManager {
     unit_events << "frame_number,event_type,player_owned,unit_id,unit_type,unit_position\n";
 
     BWAPI::Broodwar->setLocalSpeed(speed_override);
-    lastFrameTimePoint = SteadyClock::now();
   }
 
   template <typename Action>
@@ -164,30 +150,12 @@ struct TournamentModuleManager {
     razing_score = self->getRazingScore();
     unit_score = self->getUnitScore();
 
-    const TimePoint now = SteadyClock::now();
-    const float lastFrameDuration = Duration(now - lastFrameTimePoint).count();
-    lastFrameTimePoint = now;
+    const int lastFrameDuration = BWAPI::Broodwar->getLastEventTime();
 
     if (lastFrameDuration > maxFrameTime) {
       maxFrameTime = lastFrameDuration;
     }
     frameTimeSum += lastFrameDuration;
-
-	// Check executed actions
-	for(UnitSet::const_iterator it = BWAPI::Broodwar->self()->getUnits().begin(); it != BWAPI::Broodwar->self()->getUnits().end(); ++ it) {
-      int id = (*it)->getID();
-      std::map<int, BWAPI::Position>::const_iterator it2 = lastCommandPosition.find(id);
-      if (it2 != lastCommandPosition.end()) {
-        if (lastCommandType[id] != (*it)->getOrder().getID() || (*it)->getTargetPosition() != (*it2).second || ((*it)->getTarget() && (*it)->getTarget()->getID() != lastCommandTarget[id])) {
-          ++num_actions;
-        }
-      }
-
-      lastCommandPosition[id] = (*it)->getTargetPosition();
-      if((*it)->getTarget())
-        lastCommandTarget[id] = (*it)->getTarget()->getID();
-      lastCommandType[id] = (*it)->getOrder().getID();
-    }
 
 	if (BWAPI::Broodwar->getFrameCount() % 24 == 23) {
       // Write game data to file
@@ -205,7 +173,7 @@ struct TournamentModuleManager {
         << "\n" << std::flush;
 
       // Reset variables
-      frameTimeSum = .0f, maxFrameTime = .0f;
+      frameTimeSum = 0, maxFrameTime = 0;
       num_actions = 0;
       minerals_gathered = BWAPI::Broodwar->self()->gatheredMinerals();
       minerals_spent = BWAPI::Broodwar->self()->spentMinerals();
@@ -275,18 +243,14 @@ struct TournamentModuleManager {
   int unit_score;
   std::ofstream frametimes;
   std::ofstream unit_events;
-  TimePoint lastFrameTimePoint;
-  float maxFrameTime;
-  float frameTimeSum;
+  int maxFrameTime;
+  int frameTimeSum;
   int num_actions;
   int minerals_gathered;
   int minerals_spent;
   int gas_gathered;
   int gas_spent;
-  std::map<int, BWAPI::Position> lastCommandPosition;
-  std::map<int, int> lastCommandTarget;
-  std::map<int, int> lastCommandType;
-
+ 
   struct TournamentModule : BWAPI::TournamentModule {
     bool onAction(TournamentAction action, void *parameter) override {
       return tm.onAction(action, parameter);
