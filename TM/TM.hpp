@@ -157,6 +157,21 @@ struct TournamentModuleManager {
     }
     frameTimeSum += lastFrameDuration;
 
+	// Check executed actions
+	for(UnitSet::const_iterator it = BWAPI::Broodwar->self()->getUnits().begin(); it != BWAPI::Broodwar->self()->getUnits().end(); ++ it) {
+      int id = (*it)->getID();
+      std::map<int, BWAPI::Position>::const_iterator it2 = lastCommandPosition.find(id);
+      if (it2 != lastCommandPosition.end()) {
+        if (lastCommandType[id] != (*it)->getOrder().getID() || (*it)->getTargetPosition() != (*it2).second || ((*it)->getTarget() && (*it)->getTarget()->getID() != lastCommandTarget[id])) {
+          ++num_actions;
+        }
+      }
+
+      lastCommandPosition[id] = (*it)->getTargetPosition();
+      if((*it)->getTarget())
+        lastCommandTarget[id] = (*it)->getTarget()->getID();
+      lastCommandType[id] = (*it)->getOrder().getID();
+    }
 	if (BWAPI::Broodwar->getFrameCount() % 24 == 23) {
       // Write game data to file
       frametimes
@@ -250,7 +265,10 @@ struct TournamentModuleManager {
   int minerals_spent;
   int gas_gathered;
   int gas_spent;
- 
+  std::map<int, BWAPI::Position> lastCommandPosition;
+  std::map<int, int> lastCommandTarget;
+  std::map<int, int> lastCommandType;
+
   struct TournamentModule : BWAPI::TournamentModule {
     bool onAction(TournamentAction action, void *parameter) override {
       return tm.onAction(action, parameter);

@@ -112,6 +112,7 @@
       </GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)\Release\</AdditionalLibraryDirectories>
       <AdditionalDependencies>BWAPILIB_420.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release 4.4|Win32'">
@@ -142,6 +143,7 @@
       </GenerateDebugInformation>
       <AdditionalDependencies>BWAPILIB_440.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(SolutionDir)\Release\</AdditionalLibraryDirectories>
+      <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release 4.1.2|Win32'">
@@ -172,6 +174,7 @@
       </GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)\Release\</AdditionalLibraryDirectories>
       <AdditionalDependencies>BWAPILIB_412.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release 3.7.5|Win32'">
