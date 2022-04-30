@@ -157,26 +157,22 @@ struct TournamentModuleManager {
     }
     frameTimeSum += lastFrameDuration;
 
-#ifndef BWAPI412
-    UnitSet units = self->getUnits();
-
 	// Check executed actions
-	for(auto it = units.begin(); it != units.end(); ++ it) {
-      int id = (*it)->getID();
+	for(auto it : self->getUnits()) {
+      int id = it->getID();
       
       std::map<int, BWAPI::Position>::const_iterator it2 = lastCommandPosition.find(id);
       if (it2 != lastCommandPosition.end()) {
-        if (lastCommandType[id] != (*it)->getOrder().getID() || (*it)->getTargetPosition() != (*it2).second || ((*it)->getTarget() && (*it)->getTarget()->getID() != lastCommandTarget[id])) {
+        if (lastCommandType[id] != it->getOrder().getID() || it->getTargetPosition() != (*it2).second || (it->getTarget() && it->getTarget()->getID() != lastCommandTarget[id])) {
           ++num_actions;
         }
       }
 
-      lastCommandPosition[id] = (*it)->getTargetPosition();
-      if((*it)->getTarget())
-        lastCommandTarget[id] = (*it)->getTarget()->getID();
-      lastCommandType[id] = (*it)->getOrder().getID();
+      lastCommandPosition[id] = it->getTargetPosition();
+      if(it->getTarget())
+        lastCommandTarget[id] = it->getTarget()->getID();
+      lastCommandType[id] = it->getOrder().getID();
     }
-#endif // !BWAPI412
 
 	if (BWAPI::Broodwar->getFrameCount() % 24 == 23) {
       // Write game data to file
