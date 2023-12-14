@@ -5,7 +5,7 @@ typedef struct IUnknown IUnknown;
 
 #include <fstream>
 
-enum struct WinReason { Eliminated, Crash };
+enum struct WinReason { Eliminated, Crash, Nostart };
 enum struct Winner { Self, Enemy };
 #define WR WinReason::
 #define Wn Winner::
@@ -67,10 +67,11 @@ const std::string log_unit_events_file = Envvar("TM_LOG_UNIT_EVENTS");
 const bool allow_user_input = (Envvar("TM_ALLOW_USER_INPUT").compare("1") == 0);
 const int speed_override = std::atoi(Envvar("TM_SPEED_OVERRIDE").c_str());
 const int time_out_at_frame = std::atoi(Envvar("TM_TIME_OUT_AT_FRAME").c_str());
+const int max_no_command_frames = [] { int value = atoi(Envvar("TM_MAX_NO_COMMAND_FRAMES").c_str()); return value == 0 ? 24 * 60 : value; }();
 
 struct TournamentModuleManager {
   TournamentModuleManager() : win_reason(WR Crash), winner(Wn Enemy), num_actions(0), minerals_gathered(0), minerals_spent(0), gas_gathered(0), gas_spent(0), timed_out(false),
-	building_score(0), kill_score(0), razing_score(0), unit_score(0)
+      building_score(0), kill_score(0), razing_score(0), unit_score(0), lastCommandFrame(0)
   {
 
   }
@@ -122,8 +123,9 @@ struct TournamentModuleManager {
     if (of.is_open()) {
       of << "{\n";
       PrintVar(of, "is_winner", BoolName(winner == Wn Self), ",");
-      PrintVar(of, "is_crashed", BoolName(win_reason == WR Crash), ",");
-	  PrintVar(of, "timed_out", BoolName(timed_out), ",");
+      PrintVar(of, "is_crashed", BoolName(win_reason == WR Crash || win_reason == WR Nostart), ",");
+      PrintVar(of, "is_nostart", BoolName(win_reason == WR Nostart), ",");
+      PrintVar(of, "timed_out", BoolName(timed_out), ",");
 	  PrintVar(of, "building_score", building_score, ",");
       PrintVar(of, "kill_score", kill_score, ",");
       PrintVar(of, "razing_score", razing_score, ",");
@@ -133,7 +135,9 @@ struct TournamentModuleManager {
   }
 
   void onEnd(bool didWin) {
-    win_reason = WR Eliminated;
+    if (win_reason != WR Nostart) {
+        win_reason = WR Eliminated;
+    }
     winner = didWin && !timed_out ? Wn Self : Wn Enemy;
   }
 
@@ -160,6 +164,7 @@ struct TournamentModuleManager {
 	// Check executed actions
 	for(auto it : self->getUnits()) {
       int id = it->getID();
+      lastCommandFrame = max(lastCommandFrame, it->getLastCommandFrame());
       
       std::map<int, BWAPI::Position>::const_iterator it2 = lastCommandPosition.find(id);
       if (it2 != lastCommandPosition.end()) {
@@ -172,6 +177,12 @@ struct TournamentModuleManager {
       if(it->getTarget())
         lastCommandTarget[id] = it->getTarget()->getID();
       lastCommandType[id] = it->getOrder().getID();
+    }
+
+    // Only mark the bot as crashed if it did not issue any command at all within 1 minute (default).
+    if (lastCommandFrame == 0 && BWAPI::Broodwar->getFrameCount() >= max_no_command_frames) {
+        win_reason = WR Nostart;
+        BWAPI::Broodwar->leaveGame();
     }
 
 	if (BWAPI::Broodwar->getFrameCount() % 24 == 23) {
@@ -260,6 +271,7 @@ struct TournamentModuleManager {
   int unit_score;
   std::ofstream frametimes;
   std::ofstream unit_events;
+  int lastCommandFrame;
   int maxFrameTime;
   int frameTimeSum;
   int num_actions;
