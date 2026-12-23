@@ -82,7 +82,8 @@ struct TournamentModuleManager {
     }
   }
   void onReset() {
-    TournamentModuleManager();
+    // If the game is killed, no final results are written; this leaves a file that reports a crash.
+    writeResults();
     frametimes.open(log_frametimes_file.c_str());
     frametimes << "frame_count,frame_time_max,frame_time_avg,num_actions,minerals_gathered,minerals_spent,gas_gathered,gas_spent,supply_used,supply_total\n";
 	unit_events.open(log_unit_events_file.c_str());
