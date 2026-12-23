@@ -12,9 +12,9 @@ BWAPI 3.7.5 must be built with the VS 2008 libraries; a VS 2013 build crashes th
 
 # Testing
 `./test-linux.sh [dll-dir]` plays a short real game with each DLL and checks what it logs. It needs docker, the
-`starcraft:game` image and the scbw bots "Andrew Smith", "Iron bot", "NiteKatT" and "BananaBrain" in `~/.scbw`.
+`starcraft:game` image and the scbw bots "Martin Rooijackers", "Andrew Smith", "Iron bot", "NiteKatT" and "BananaBrain" in `~/.scbw`.
 
-GitHub Actions builds the DLLs on every push. To run the games there too:
+GitHub Actions builds the DLLs on every push. Pushing a tag like `v1.0` also publishes them as a release. To run the games there too:
 1. `docker login ghcr.io`, then `.github/make-test-image.sh ghcr.io/<owner>/sc-tm-test:1` and `docker push` that tag.
    Keep the package private: it contains StarCraft and other people's bots.
 2. In the package settings, give this repository read access under "Manage Actions access".
