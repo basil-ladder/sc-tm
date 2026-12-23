@@ -1,5 +1,3 @@
-[![Build status](https://ci.appveyor.com/api/projects/status/xncm5sx9s09ix771?svg=true)](https://ci.appveyor.com/project/Bytekeeper/sc-tm)
-
 # sc-tm
 Tournament module for sc-docker (basil fork) / bwaishotgun
 
