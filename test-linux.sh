@@ -71,6 +71,8 @@ start() {
   play "$@" &
 }
 
+# BWAPI 3.7.4 has no TM of its own and uses the 3.7.5 one.
+start tm374 3.7.4 TM_375.dll T "Martin Rooijackers" LetaBot.dll 0
 start tm375 3.7.5 TM_375.dll P "Andrew Smith" binary_aimodule.dll 0
 start tm412 4.1.2 TM_412.dll T "Iron bot" Iron.dll 0
 start tm420 4.2.0 TM_420.dll T NiteKatT ExampleAIModule.dll 0
@@ -83,7 +85,7 @@ failed=0
 check() { # check game description
   if "$1" "$2"; then echo "ok    $2: $3"; else echo "FAIL  $2: $3"; failed=1; fi
 }
-for game in tm375 tm412 tm420 tm440; do check reached_limit $game "plays $FRAMES frames, logs them and leaves"; done
+for game in tm374 tm375 tm412 tm420 tm440; do check reached_limit $game "plays $FRAMES frames, logs them and leaves"; done
 check left_without_commands nocommand "leaves when the no-command limit is hit"
 echo "logs: $LOGS"
 exit $failed

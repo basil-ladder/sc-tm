@@ -10,7 +10,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/scbw/maps/replays" "$tmp/scbw/maps/sscai"
 cp "$scbw/maps/sscai/(2)Benzene.scx" "$tmp/scbw/maps/sscai/"
 cp -r "$scbw/bwapi-data" "$tmp/scbw/"
-for bot in "Andrew Smith" "Iron bot" NiteKatT BananaBrain; do
+for bot in "Martin Rooijackers" "Andrew Smith" "Iron bot" NiteKatT BananaBrain; do
   mkdir -p "$tmp/scbw/bots/$bot/read"
   cp -r "$scbw/bots/$bot/AI" "$scbw/bots/$bot/BWAPI.dll" "$tmp/scbw/bots/$bot/"
 done
