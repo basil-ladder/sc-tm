@@ -15,7 +15,6 @@ enum struct Winner { Self, Enemy };
 #endif
 using BWAPIPlayer = BWAPI::Player;
 using TournamentAction = BWAPI::Tournament::ActionID;
-using UnitSet = BWAPI::Unitset;
 using Unit = BWAPI::Unit;
 
 #elif BWAPI3
@@ -24,7 +23,6 @@ typedef BWAPI::Unit* Unit;
 
 typedef BWAPI::Player *BWAPIPlayer;
 typedef int TournamentAction;
-typedef std::set<BWAPI::Unit*> UnitSet;
 
 std::ostream &operator<<(std::ostream &os, const BWAPI::Position &pt) {
 	return os << '(' << pt.x() << ',' << pt.y() << ')';
