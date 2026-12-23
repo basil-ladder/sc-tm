@@ -21,7 +21,7 @@ done
 
 # Fetches one file out of an ISO, so the 5 GB VS 2013 image is not needed in full.
 fetch() { # url offset size sha256 target
-  if ! echo "$4  $5" | sha256sum --check --status 2>/dev/null; then
+  if [ ! -f "$5" ] || ! echo "$4  $5" | sha256sum --check --status; then
     mkdir -p "$(dirname "$5")"
     curl -sSf --retry 3 -r "$2-$(($2 + $3 - 1))" -o "$5" "$1"
     echo "$4  $5" | sha256sum --check --quiet
