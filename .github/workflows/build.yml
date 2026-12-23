@@ -1,0 +1,66 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    env:
+      XWIN_DIR: ${{ github.workspace }}/.toolchain/xwin
+      SC_TM_CACHE: ${{ github.workspace }}/.toolchain/sc-tm
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: |
+          apt-get update -qq
+          apt-get install -yqq --no-install-recommends clang clang-tools lld wine curl 7zip ca-certificates
+      - uses: actions/cache@v6
+        with:
+          path: .toolchain
+          key: toolchain-${{ hashFiles('build-linux.sh', '.github/install-xwin.sh') }}
+      - run: .github/install-xwin.sh
+      - run: ./build-linux.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tm-dlls
+          path: Release/TM_*.dll
+          if-no-files-found: error
+
+  # Needs the private image from .github/make-test-image.sh, named in the repository variable TEST_IMAGE.
+  # Pull requests from forks cannot read it, so they only get the build.
+  test:
+    needs: build
+    if: vars.TEST_IMAGE != '' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    env:
+      SC_IMAGE: ${{ vars.TEST_IMAGE }}
+      SCBW_DIR: ${{ github.workspace }}/.scbw
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tm-dlls
+          path: Release
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - name: Unpack bots and map
+        run: |
+          id=$(docker create "$SC_IMAGE")
+          docker cp "$id:/scbw" "$SCBW_DIR"
+          docker rm "$id"
+      - run: ./test-linux.sh
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-logs
+          path: Release/test-*
